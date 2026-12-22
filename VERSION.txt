@@ -1,0 +1,2 @@
+1.1.0
+Consolidated responsive dashboard and autonomous local simulation release.

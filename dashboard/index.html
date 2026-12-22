@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Research prototype for SLA-aware predictive cloud autoscaling.">
+  <title>SLA-Aware Proactive Autoscaling</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SA</div>
+      <div>
+        <p class="eyebrow">CLOUD INTELLIGENCE · RESEARCH PROTOTYPE</p>
+        <h1>SLA-Aware Proactive Autoscaling</h1>
+        <p class="sub">Forecast demand. Detect anomalies. Scale with SLA safeguards.</p>
+      </div>
+    </div>
+    <span class="status"><span class="status-dot"></span> LOCAL SIMULATOR</span>
+  </header>
+
+  <main>
+    <section class="panel controls" aria-labelledby="experiment-title">
+      <div class="section-intro">
+        <p class="eyebrow">OFFLINE EVALUATION</p>
+        <h2 id="experiment-title">Policy comparison</h2>
+        <p class="muted">Replay the same generated workload through reactive and proactive policies.</p>
+      </div>
+      <div class="field"><label for="scenario">Workload scenario</label>
+        <select id="scenario">
+          <option value="mixed">Mixed patterns</option><option value="periodic">Periodic</option>
+          <option value="ramp">Gradual ramp</option><option value="bursty">Bursty</option>
+          <option value="stationary">Stationary</option>
+        </select>
+      </div>
+      <div class="field"><label for="minutes">Simulation minutes</label><input id="minutes" type="number" min="120" max="10000" value="1200"></div>
+      <div class="field"><label for="seed">Random seed</label><input id="seed" type="number" min="0" value="42"></div>
+      <button id="run" class="primary">Run comparison</button>
+    </section>
+
+    <section class="panel autonomous-panel" aria-labelledby="autonomous-title">
+      <div class="section-head">
+        <div class="section-intro">
+          <p class="eyebrow">AUTONOMOUS MODE</p>
+          <h2 id="autonomous-title">AI continuous control loop</h2>
+          <p class="muted">The simulator generates telemetry continuously. The trained models forecast demand and the controller chooses scale-up, scale-down or maintain.</p>
+        </div>
+        <div class="auto-controls">
+          <div class="field"><label for="autoScenario">Stream scenario</label>
+            <select id="autoScenario"><option value="mixed">Mixed patterns</option><option value="periodic">Periodic</option><option value="ramp">Gradual ramp</option><option value="bursty">Bursty</option><option value="stationary">Stationary</option></select>
+          </div>
+          <div class="field"><label for="tickSeconds">Control cycle</label>
+            <select id="tickSeconds"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="5">5 seconds</option></select>
+          </div>
+          <div class="button-row"><button id="autoStart" class="primary">Start autonomous AI</button><button id="autoStop" class="secondary" disabled>Stop</button></div>
+        </div>
+      </div>
+      <div class="live-status"><span class="status-dot"></span><strong id="autoState">Autonomous loop stopped</strong><span id="autoMode" class="muted">No cloud resources are provisioned</span></div>
+      <div class="metrics" id="autoMetrics" aria-live="polite"></div>
+      <div id="autoDecision" class="decision-box" aria-live="polite">Start the loop to let the model monitor workload and make decisions automatically.</div>
+      <div class="chart-panel">
+        <div class="section-head compact"><div><p class="eyebrow">LIVE TELEMETRY</p><h3>Observed vs predicted CPU</h3></div><span class="muted">Forecast horizon · 5 min</span></div>
+        <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Line graph comparing observed and AI-predicted CPU utilization"></canvas></div>
+        <p class="footnote">Blue: observed CPU. Green: predicted CPU five minutes ahead. The graph updates automatically while the control loop is running.</p>
+      </div>
+      <div class="feed-wrap"><h3>Recent control decisions</h3><div id="autoFeed" class="feed">Waiting for telemetry…</div></div>
+    </section>
+
+    <p id="message" class="message" role="status">Train models, then run a simulation to view comparison results.</p>
+    <section id="metrics" class="metrics" aria-label="Experiment summary"></section>
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">POLICY COMPARISON</p><h2>Experimental results</h2></div><span class="muted">Same workload · same simulator</span></div>
+      <div id="table" class="table-wrap"></div>
+    </section>
+
+    <section class="grid">
+      <article class="panel"><p class="eyebrow">DECISION PIPELINE</p><h2>How the controller works</h2>
+        <ol><li>37 engineered time-series features</li><li>LightGBM CPU and request-rate forecasts</li><li>Isolation Forest anomaly indicator</li><li>SLA-risk and calibrated forecast headroom</li><li>Cooldown, hysteresis and emergency fallback</li></ol>
+      </article>
+      <article class="panel"><p class="eyebrow">RESEARCH EXTENSION</p><h2>Budget-paced calibration</h2>
+        <p>Residual calibration and violation-budget pacing adjust forecast safety headroom. This is an experimental integration inspired by current research, not a claim of a never-before-seen algorithm.</p>
+        <p><a href="/docs">Explore API documentation <span aria-hidden="true">↗</span></a></p>
+        <p class="footnote">This application is a local simulator. It does not provision real cloud instances or incur provider charges.</p>
+      </article>
+    </section>
+    <footer><span>SLA-Aware Proactive Autoscaling</span><span>Research prototype · local simulation</span></footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
